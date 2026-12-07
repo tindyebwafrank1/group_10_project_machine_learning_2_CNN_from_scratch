@@ -338,98 +338,92 @@ Where:
 - \(O\) is the output dimension.
 
 The implementation uses reusable window geometry to maintain consistent coordinate calculations across spatial operations.
+
+
 ### 6.4 Weight and Bias Initialization
 
-Weight initialization is the process of assigning initial values to the weights of a neural network before training begins.
+Weight initialization is an important step in training a neural network. Weights determine the strength of connections between neurons, while biases allow the network to adjust the output of each neuron.
 
-The choice of initial weights is important because it affects how signals and gradients propagate through the network. Poor initialization can cause vanishing or exploding gradients, making training difficult.
+Choosing suitable initial weight values helps improve training stability, gradient propagation, and convergence.
 
-The project implements two commonly used initialization techniques: **Xavier Initialization** and **He Initialization**.
+Two commonly used weight initialization techniques are **Xavier Initialization** and **He Initialization**.
 
-#### A. Xavier Initialization (Glorot Initialization)
+#### 1. Xavier (Glorot) Initialization
 
-Xavier initialization is commonly used with activation functions such as Sigmoid and Tanh.
-
-It aims to maintain a relatively consistent variance of activations and gradients across network layers.
+Xavier initialization is commonly used with activation functions such as Sigmoid and Tanh. It aims to maintain a suitable variance of activations as information passes through the network.
 
 The variance is calculated as:
 
-$$
-\boxed{\operatorname{Var}(W)=\frac{2}{fan_{in}+fan_{out}}}
-$$
+```text
+Variance = 2 / (fan_in + fan_out)
+```
 
-Where:
+#### 2. He Initialization
 
-- \(W\) represents the weight values.
-- \(fan_{in}\) is the number of input connections to a neuron.
-- \(fan_{out}\) is the number of output connections from a neuron.
-
-For a fully connected layer:
-
-- `fan_in` is the number of input features.
-- `fan_out` is the number of output features.
-
-#### B. He Initialization
-
-He initialization is particularly suitable for layers that use the ReLU activation function.
-
-It accounts for the fact that ReLU sets negative activations to zero, helping maintain a suitable variance as data passes through the network.
+He initialization is commonly used with the ReLU activation function. It is designed to maintain a suitable variance of activations in networks using ReLU.
 
 The variance is calculated as:
 
-$$
-\boxed{\operatorname{Var}(W)=\frac{2}{fan_{in}}}
-$$
+```text
+Variance = 2 / fan_in
+```
 
-Where:
+#### Meaning of the Terms
 
-- \(W\) represents the weight values.
-- \(fan_{in}\) is the number of input connections to a neuron.
+- `fan_in`: Number of input connections to a neuron or layer.
+- `fan_out`: Number of output connections from a neuron or layer.
+- `Variance`: A measure of how widely the initial weight values are distributed.
 
-#### C. Example
+#### Example Calculation
 
-Consider a fully connected layer with:
+Consider a layer with:
 
-$$
-fan_{in}=100
-$$
+```text
+fan_in  = 100
+fan_out = 50
+```
 
-$$
-fan_{out}=50
-$$
+**Using Xavier Initialization:**
 
-Using Xavier initialization:
+```text
+Variance = 2 / (fan_in + fan_out)
 
-$$
-\operatorname{Var}(W)=\frac{2}{100+50}
-$$
+         = 2 / (100 + 50)
 
-$$
-\boxed{\operatorname{Var}(W)=0.01333}
-$$
+         = 2 / 150
 
-Using He initialization:
+         = 0.01333
+```
 
-$$
-\operatorname{Var}(W)=\frac{2}{100}
-$$
+**Using He Initialization:**
 
-$$
-\boxed{\operatorname{Var}(W)=0.02}
-$$
+```text
+Variance = 2 / fan_in
 
-These values represent the target variances of the initialized weights, not the individual weight values.
+         = 2 / 100
 
-#### D. Importance in the CNN
+         = 0.02
+```
 
-The initialization methods help the network begin training with appropriately scaled weights.
+Therefore, the calculated variances are:
 
-- **Xavier:** Suitable for Sigmoid and Tanh activation functions.
-- **He:** Suitable for ReLU activation functions.
+- Xavier variance = `0.01333`
+- He variance = `0.02`
 
-Selecting an appropriate initialization method helps improve training stability and supports effective gradient propagation.
+**Note:** These formulas calculate the variance of the weight distribution, not the individual weight values. For normally distributed weights, the standard deviation is the square root of the variance.
 
-The project uses these techniques as part of its weight initialization implementation.
+#### Importance of Weight Initialization
+
+Proper weight initialization is important because it:
+
+1. Helps prevent activation values from becoming excessively large or small.
+2. Supports stable gradient propagation during backpropagation.
+3. Reduces the likelihood of vanishing or exploding gradients.
+4. Improves training stability and can support faster convergence.
+5. Provides suitable starting values for the network's learning process.
+
+**Bias Initialization:** Biases are separate trainable parameters and are commonly initialized to zero. They are updated during training through backpropagation and gradient descent.
+
 
 ### 6.5 Fully Connected Layer and Backpropagation
 
